@@ -193,3 +193,11 @@ and no gate aggregate. Candidate-controlled text is rendered as inert code spans
 | `demo/` | Scripts that open the demo PRs and collect their results |
 | `tools/make_fixtures.py` | Deterministic fixture generator |
 | `tests/` | pytest suite |
+
+## Named query group policy
+
+The synthetic v2 policy adds a second Recall@3 threshold for the query with ten judged-relevant documents. The policy pins group membership by query ID. Each member must have a score in both runs. An absent or unscored member makes the comparison invalid (exit 2). Equality passes each threshold.
+
+The same candidate supplied to the hosted v1 check loses one relevant hit for q01. The overall paired mean falls exactly 0.05, which passes. The group mean falls 0.10 against its 0.05 allowance, so v2 returns exit 1. The single-query group illustrates the rule on a constructed fixture. The existing v1 policy remains the approved hosted policy.
+
+See the [frozen v2 policy](fixtures/synthetic-v2/policy.json) and [generated report with the pinned CLI command](evidence/synthetic-v2/report.md).

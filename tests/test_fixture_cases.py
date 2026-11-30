@@ -110,3 +110,33 @@ def test_unexpected_crash_exits_2_not_1(run_cli, base, monkeypatch):
     code, rep = run_cli(base, load("candidate_boundary.run.json"))
     assert code == 2 and rep["decision"] == "comparison_invalid"
     assert rep["errors"][0]["code"] == "internal_error" and "boom" in rep["errors"][0]["message"]
+
+def test_group_blocks_candidate_that_passes_overall(run_cli, base, cand):
+    import json
+    policy = json.loads((FIX.parent / "synthetic-v2" / "policy.json").read_text())
+    status, report = run_cli(base, cand, policy)
+    assert status == 1 and report["aggregate"]["passed"]
+    assert report["query_group"]["mean_delta"]["exact"] == "-1/10"
+    assert report["query_group"]["passed"] is False
+    assert policy["query_group"]["name"] in report["reason"]
+    from mrds.report import to_markdown
+    assert "overall passed: True, group passed: False" in to_markdown(report)
+
+
+@pytest.mark.parametrize("ids,tolerance,expected", [
+    (["q01"], "0.10", 0),
+    (["unknown"], "0.10", 2),
+    (["q08"], "0.10", 2),
+    (["q01", "unknown"], "0.10", 2),
+    (["q01", "q01"], "0.10", 2),
+])
+def test_group_boundary_and_required_members(run_cli, base, cand, ids, tolerance, expected):
+    policy = load("policy.json")
+    policy["query_group"] = {"name": "named", "query_ids": ids, "absolute_tolerance": tolerance}
+    code, report = run_cli(base, cand, policy)
+    assert code == expected
+    if expected == 2:
+        assert report["aggregate"] is None
+        assert report["errors"][0]["code"] in {"missing_group_score", "invalid_policy"}
+    else:
+        assert report["query_group"]["passed"] and report["aggregate"]["passed"]
