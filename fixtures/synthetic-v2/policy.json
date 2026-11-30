@@ -1,0 +1,15 @@
+{
+  "policy_version": "synthetic-v2",
+  "method": "bm25",
+  "metric": "macro_recall",
+  "k": 3,
+  "absolute_tolerance": "0.05",
+  "note": "fixture-only tolerance; real tolerance and baseline approval are pending",
+  "query_group": {
+    "name": "ten-relevant-documents",
+    "query_ids": [
+      "q01"
+    ],
+    "absolute_tolerance": "0.05"
+  }
+}
