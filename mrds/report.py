@@ -128,6 +128,14 @@ def build(*, policy, baseline_id, candidate_id, issues, result, declared_records
         "informational": {"note": "latency is informational and never affects the decision",
                           "bm25_overall_latency": latency},
     })
+    if policy.group:
+        limit = -Fraction(policy.group.tolerance_text)
+        report["query_group"] = {
+            "name": policy.group.name, "query_ids": list(policy.group.query_ids),
+            "mean_delta": fmt(result.group_delta), "block_threshold": fmt(limit),
+            "passed": result.group_delta >= limit,
+        }
+        report["aggregate"]["passed"] = result.mean_delta >= result.threshold
     return report
 
 
@@ -185,6 +193,12 @@ def to_markdown(r: dict) -> str:
         L += [f"## Aggregate ({a['metric']} @ {a['k']})", "",
               f"- baseline mean: {_v(a['baseline_mean'])}", f"- candidate mean: {_v(a['candidate_mean'])}",
               f"- mean delta: {_v(a['mean_delta'])}", f"- block when below: {_v(a['block_threshold'])} (strict)", ""]
+        if "query_group" in r:
+            g = r["query_group"]
+            L += ["## Query group", "", f"- group: {cs(g['name'])}",
+                  "- required queries: " + ", ".join(cs(q) for q in g["query_ids"]),
+                  f"- mean delta: {_v(g['mean_delta'])}", f"- block when below: {_v(g['block_threshold'])}",
+                  f"- overall passed: {a['passed']}, group passed: {g['passed']}", ""]
         L += ["## Largest drops", ""]
         if r["largest_drops"]:
             L += ["| query | baseline | candidate | delta |", "|---|---|---|---|"]

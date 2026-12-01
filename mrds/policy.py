@@ -12,8 +12,18 @@ from pathlib import Path
 from .errors import Issue
 
 REQUIRED = ("policy_version", "method", "metric", "k", "absolute_tolerance")
-OPTIONAL = ("note",)
+OPTIONAL = ("note", "query_group")
 _DECIMAL = re.compile(r"^[0-9]+(\.[0-9]+)?$")
+
+
+@dataclass(frozen=True)
+class QueryGroup:
+    name: str
+    query_ids: tuple[str, ...]
+    tolerance_text: str
+
+    def as_dict(self):
+        return {"name": self.name, "query_ids": list(self.query_ids), "absolute_tolerance": self.tolerance_text}
 
 
 @dataclass(frozen=True)
@@ -26,6 +36,7 @@ class Policy:
     tolerance_text: str
     note: str | None
     sha256: str
+    group: QueryGroup | None = None
 
     def as_dict(self) -> dict:
         d = {
@@ -35,6 +46,8 @@ class Policy:
             "k": self.k,
             "absolute_tolerance": self.tolerance_text,
         }
+        if self.group is not None:
+            d["query_group"] = self.group.as_dict()
         if self.note is not None:
             d["note"] = self.note
         d["sha256"] = self.sha256
@@ -73,6 +86,21 @@ def load_policy(path) -> tuple[Policy | None, list[Issue]]:
     note = doc.get("note")
     if note is not None and not isinstance(note, str):
         return bad("note must be a string")
+    group = None
+    if "query_group" in doc:
+        spec = doc["query_group"]
+        if not isinstance(spec, dict) or set(spec) != {"name", "query_ids", "absolute_tolerance"}:
+            return bad("query_group requires name, query_ids and absolute_tolerance")
+        name, ids, limit = spec["name"], spec["query_ids"], spec["absolute_tolerance"]
+        if not isinstance(name, str) or not name.strip():
+            return bad("query_group.name must be a nonempty string")
+        if not isinstance(ids, list) or not ids or not all(isinstance(q, str) and q.strip() for q in ids):
+            return bad("query_group.query_ids must be a nonempty array of query IDs")
+        if len(set(ids)) != len(ids):
+            return bad("duplicate query ID in query_group")
+        if not isinstance(limit, str) or not _DECIMAL.fullmatch(limit):
+            return bad("query_group.absolute_tolerance must be a non-negative decimal string")
+        group = QueryGroup(name, tuple(ids), limit)
     return (
         Policy(
             policy_version=doc["policy_version"],
@@ -82,6 +110,7 @@ def load_policy(path) -> tuple[Policy | None, list[Issue]]:
             tolerance=Fraction(tol),
             tolerance_text=tol,
             note=note,
+            group=group,
             sha256=hashlib.sha256(raw).hexdigest(),
         ),
         [],

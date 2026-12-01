@@ -30,6 +30,7 @@ class GateResult:
     largest_drops: tuple  # negative deltas only, most negative first, ties by query_id
     n_total: int
     unscored: tuple  # (query_id, status) in query_id order
+    group_delta: Fraction | None = None
 
 
 def decide(mean_delta: Fraction, tolerance: Fraction) -> str:
@@ -57,10 +58,21 @@ def evaluate(base: Run, cand: Run, policy: Policy, top_n: int = 5) -> GateResult
     base_mean = sum((d.baseline for d in deltas), Fraction(0)) / n
     cand_mean = sum((d.candidate for d in deltas), Fraction(0)) / n
     decision = decide(mean_delta, policy.tolerance)
+    reason = _reason(decision, mean_delta, policy)
+    group_delta = None
+    if policy.group:
+        members = set(policy.group.query_ids)
+        group_delta = sum(d.delta for d in deltas if d.query_id in members) / len(members)
+        group_decision = decide(group_delta, Fraction(policy.group.tolerance_text))
+        reason += (f" Group {policy.group.name!r}: {group_decision}, mean paired delta {group_delta}, "
+                   f"threshold -{policy.group.tolerance_text}.")
+        if group_decision == REGRESSION:
+            decision = REGRESSION
     drops = sorted((d for d in deltas if d.delta < 0), key=lambda d: (d.delta, d.query_id))[:top_n]
     return GateResult(
         decision=decision,
-        reason=_reason(decision, mean_delta, policy),
+        reason=reason,
+        group_delta=group_delta,
         baseline_mean=base_mean,
         candidate_mean=cand_mean,
         mean_delta=mean_delta,

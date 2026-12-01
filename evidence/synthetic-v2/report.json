@@ -1,0 +1,175 @@
+{
+  "report_version": "1.0",
+  "tool": {
+    "name": "mrds",
+    "version": "0.1.0"
+  },
+  "decision": "regression_detected",
+  "exit_code": 1,
+  "reason": "mean paired macro_recall delta at k=3 is -1/20, exactly -0.05; the boundary passes (policy synthetic-v2). Group 'ten-relevant-documents': regression_detected, mean paired delta -1/10, threshold -0.05.",
+  "policy": {
+    "policy_version": "synthetic-v2",
+    "method": "bm25",
+    "metric": "macro_recall",
+    "k": 3,
+    "absolute_tolerance": "0.05",
+    "query_group": {
+      "name": "ten-relevant-documents",
+      "query_ids": [
+        "q01"
+      ],
+      "absolute_tolerance": "0.05"
+    },
+    "note": "fixture-only tolerance; real tolerance and baseline approval are pending",
+    "sha256": "cdde46b494828ebd8cf33e80a5f85e1c4958053bf369983ffc87095db0abba74"
+  },
+  "inputs": {
+    "baseline": {
+      "path": "fixtures/synthetic-v1/baseline.run.json",
+      "file_sha256": "e09c06922c7670e7c679f3906426c806a0aa97d57970bb3822a67fc8b4a7af43",
+      "pinned_sha256": "e09c06922c7670e7c679f3906426c806a0aa97d57970bb3822a67fc8b4a7af43",
+      "sha256_verified": true,
+      "run_id": "813a82f53efc225ec25248c6030b4e73",
+      "schema_version": "1.1",
+      "code": {
+        "git": {
+          "available": false,
+          "reason": "synthetic fixture"
+        },
+        "source_fingerprint_sha256": "4411897436698a094a9c6d015b1c8cedd06bfd4226d730b91dbfb4c8f66a115c"
+      }
+    },
+    "candidate": {
+      "path": "candidate/run.json",
+      "file_sha256": "8bba44b3db4eeaed353dcd99a3334a9a633fa045952ca601443a374905608e4f",
+      "pinned_sha256": null,
+      "sha256_verified": null,
+      "run_id": "0dcc7f4d0968b617b3fa51f783b38891",
+      "schema_version": "1.1",
+      "code": {
+        "git": {
+          "available": false,
+          "reason": "synthetic fixture"
+        },
+        "source_fingerprint_sha256": "50e3a8d5ca6e321deb6ac452b09bd76df10e82d1e5d188871ab922a88fd9dc54"
+      }
+    }
+  },
+  "declared_changes": [],
+  "reproduction_command": "python -m mrds --baseline fixtures/synthetic-v1/baseline.run.json --candidate candidate/run.json --policy fixtures/synthetic-v2/policy.json --out-dir evidence/synthetic-v2 --baseline-sha256 e09c06922c7670e7c679f3906426c806a0aa97d57970bb3822a67fc8b4a7af43 --policy-sha256 cdde46b494828ebd8cf33e80a5f85e1c4958053bf369983ffc87095db0abba74",
+  "errors": [],
+  "counts": {
+    "total": 3,
+    "scored": 2,
+    "unscored": 1
+  },
+  "aggregate": {
+    "metric": "macro_recall",
+    "k": 3,
+    "baseline_mean": {
+      "exact": "13/20",
+      "decimal": "0.650000"
+    },
+    "candidate_mean": {
+      "exact": "3/5",
+      "decimal": "0.600000"
+    },
+    "mean_delta": {
+      "exact": "-1/20",
+      "decimal": "-0.050000"
+    },
+    "block_threshold": {
+      "exact": "-1/20",
+      "decimal": "-0.050000"
+    },
+    "rule": "regression_detected only when mean_delta < block_threshold (strict); equality passes",
+    "passed": true
+  },
+  "per_query": [
+    {
+      "query_id": "q01",
+      "baseline": {
+        "exact": "3/10",
+        "decimal": "0.300000"
+      },
+      "candidate": {
+        "exact": "1/5",
+        "decimal": "0.200000"
+      },
+      "delta": {
+        "exact": "-1/10",
+        "decimal": "-0.100000"
+      }
+    },
+    {
+      "query_id": "q02",
+      "baseline": {
+        "exact": "1",
+        "decimal": "1.000000"
+      },
+      "candidate": {
+        "exact": "1",
+        "decimal": "1.000000"
+      },
+      "delta": {
+        "exact": "0",
+        "decimal": "0.000000"
+      }
+    }
+  ],
+  "largest_drops": [
+    {
+      "query_id": "q01",
+      "baseline": {
+        "exact": "3/10",
+        "decimal": "0.300000"
+      },
+      "candidate": {
+        "exact": "1/5",
+        "decimal": "0.200000"
+      },
+      "delta": {
+        "exact": "-1/10",
+        "decimal": "-0.100000"
+      }
+    }
+  ],
+  "unscored_queries": [
+    {
+      "query_id": "q08",
+      "status": "no_judged_relevant",
+      "baseline_recall": null,
+      "candidate_recall": null
+    }
+  ],
+  "informational": {
+    "note": "latency is informational and never affects the decision",
+    "bm25_overall_latency": {
+      "baseline": {
+        "n": 3,
+        "median_ns": 102000.0,
+        "p95_ns": 103000.0
+      },
+      "candidate": {
+        "n": 3,
+        "median_ns": 112000.0,
+        "p95_ns": 113000.0
+      }
+    }
+  },
+  "query_group": {
+    "name": "ten-relevant-documents",
+    "query_ids": [
+      "q01"
+    ],
+    "mean_delta": {
+      "exact": "-1/10",
+      "decimal": "-0.100000"
+    },
+    "block_threshold": {
+      "exact": "-1/20",
+      "decimal": "-0.050000"
+    },
+    "passed": false
+  }
+}

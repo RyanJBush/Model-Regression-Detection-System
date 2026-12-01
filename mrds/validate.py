@@ -182,6 +182,10 @@ def check_run(doc, side, path, file_sha256, policy: Policy):
     rows, seen = _check_rows(ctx, method_block, dataset, ks, max_k)
     if seen is not None:
         _check_row_set_and_totals(ctx, rows, seen, method_block, dataset, ks)
+    if policy.group and rows is not None:
+        for qid in policy.group.query_ids:
+            if qid not in rows or rows[qid].recalls.get(policy.k) is None:
+                ctx.err("missing_group_score", f"group {policy.group.name!r} requires a scored query {qid!r}")
     if ctx.issues or rows is None:
         return None, ctx.issues
     return (
