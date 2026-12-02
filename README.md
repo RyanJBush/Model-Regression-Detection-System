@@ -198,6 +198,12 @@ and no gate aggregate. Candidate-controlled text is rendered as inert code spans
 
 The synthetic v2 policy adds a second Recall@3 threshold for the query with ten judged-relevant documents. The policy pins group membership by query ID. Each member must have a score in both runs. An absent or unscored member makes the comparison invalid (exit 2). Equality passes each threshold.
 
-The same candidate supplied to the hosted v1 check loses one relevant hit for q01. The overall paired mean falls exactly 0.05, which passes. The group mean falls 0.10 against its 0.05 allowance, so v2 returns exit 1. The single-query group illustrates the rule on a constructed fixture. The existing v1 policy remains the approved hosted policy.
+The same candidate supplied to the hosted v1 check loses one relevant hit for q01. The overall paired mean falls exactly 0.05, which passes. The group mean falls 0.10 against its 0.05 allowance, so v2 returns exit 1. The single-query group illustrates the rule on a constructed fixture. The existing v1 policy remains the approved hosted policy. The hosted check (`ci/approved.env`) still uses synthetic-v1; the group threshold applies only to local CLI runs with the v2 policy.
+
+Reproduce the v2 report from the repository root (exit 1). The candidate is the committed boundary fixture, so `main` carries no `candidate/run.json` and the hosted check stays fail-closed:
+
+```bash
+python -m mrds --baseline fixtures/synthetic-v1/baseline.run.json --candidate fixtures/synthetic-v1/candidate_boundary.run.json --policy fixtures/synthetic-v2/policy.json --out-dir evidence/synthetic-v2 --baseline-sha256 e09c06922c7670e7c679f3906426c806a0aa97d57970bb3822a67fc8b4a7af43 --policy-sha256 cdde46b494828ebd8cf33e80a5f85e1c4958053bf369983ffc87095db0abba74
+```
 
 See the [frozen v2 policy](fixtures/synthetic-v2/policy.json) and [generated report with the pinned CLI command](evidence/synthetic-v2/report.md).

@@ -40,7 +40,7 @@
       }
     },
     "candidate": {
-      "path": "candidate/run.json",
+      "path": "fixtures/synthetic-v1/candidate_boundary.run.json",
       "file_sha256": "8bba44b3db4eeaed353dcd99a3334a9a633fa045952ca601443a374905608e4f",
       "pinned_sha256": null,
       "sha256_verified": null,
@@ -56,7 +56,7 @@
     }
   },
   "declared_changes": [],
-  "reproduction_command": "python -m mrds --baseline fixtures/synthetic-v1/baseline.run.json --candidate candidate/run.json --policy fixtures/synthetic-v2/policy.json --out-dir evidence/synthetic-v2 --baseline-sha256 e09c06922c7670e7c679f3906426c806a0aa97d57970bb3822a67fc8b4a7af43 --policy-sha256 cdde46b494828ebd8cf33e80a5f85e1c4958053bf369983ffc87095db0abba74",
+  "reproduction_command": "python -m mrds --baseline fixtures/synthetic-v1/baseline.run.json --candidate fixtures/synthetic-v1/candidate_boundary.run.json --policy fixtures/synthetic-v2/policy.json --out-dir evidence/synthetic-v2 --baseline-sha256 e09c06922c7670e7c679f3906426c806a0aa97d57970bb3822a67fc8b4a7af43 --policy-sha256 cdde46b494828ebd8cf33e80a5f85e1c4958053bf369983ffc87095db0abba74",
   "errors": [],
   "counts": {
     "total": 3,
